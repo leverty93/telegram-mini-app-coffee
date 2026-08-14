@@ -1,0 +1,11 @@
+# Applies to the backend build (context: . in docker-compose.yml — needed
+# so the image can COPY both backend/ and the sibling webapp/).
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.git/
+.idea/
+.claude/
+bot/

@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Brew & Co — заказ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1B140F;
+    --surface: #241B14;
+    --surface-2: #2E2219;
+    --text: #F5EBDD;
+    --text-muted: #A8988A;
+    --accent: #B8672E;
+    --accent-soft: rgba(184, 103, 46, 0.16);
+    --line: rgba(245, 235, 221, 0.09);
+    --error: #D9695A;
+    --error-soft: rgba(217, 105, 90, 0.14);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 96px;
+  }
+
+  header {
+    padding: 28px 20px 18px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+
+  .profile-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 30px;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .category {
+    padding: 22px 20px 6px;
+  }
+
+  .category-title {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .category-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px);
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    margin: 8px 12px;
+    border-radius: var(--radius);
+    transition: background 0.15s ease;
+  }
+
+  .item:active { background: var(--surface); }
+
+  .item-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+  }
+
+  .item-info { flex: 1; min-width: 0; }
+
+  .item-name {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 2px;
+  }
+
+  .item-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .item-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-right: 4px;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .stepper button {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .stepper button.add {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .qty {
+    min-width: 14px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .qty.zero { display: none; }
+  .stepper .minus.zero { display: none; }
+
+  .cart-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    background: var(--accent);
+    color: #1B140F;
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    cursor: pointer;
+    border: none;
+    width: calc(100% - 24px);
+    font-family: inherit;
+    text-align: left;
+  }
+
+  .cart-bar.visible { display: flex; }
+
+  .cart-bar .count {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(27,20,15,0.15);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+
+  .cart-bar .total {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .fallback-only {
+    display: none;
+  }
+
+  body.no-telegram .fallback-only { display: block; }
+
+  .cart-submit {
+    border: none;
+    background: #1B140F;
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* --- full-screen overlays: cart review / payment / confirm / error / profile --- */
+
+  .state-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: var(--bg);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 28px;
+    text-align: center;
+  }
+
+  .state-screen.visible { display: flex; }
+
+  .state-screen.screen-full {
+    justify-content: flex-start;
+    align-items: stretch;
+    text-align: left;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .screen-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 20px 10px;
+  }
+
+  .nav-back {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .screen-nav-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0;
+  }
+
+  .state-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 22px 0 6px;
+  }
+
+  .state-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0 0 26px;
+    max-width: 300px;
+  }
+
+  .state-btn {
+    border: none;
+    background: var(--accent);
+    color: #1B140F;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 28px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    min-width: 200px;
+  }
+
+  .state-btn.block {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .state-btn.secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--line);
+    margin-top: 10px;
+  }
+
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .check-circle {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .check-circle svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .check-circle path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: draw-check 0.5s ease 0.15s forwards;
+  }
+
+  @keyframes draw-check {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .error-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--error-soft);
+    color: var(--error);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 600;
+    font-family: 'Fraunces', serif;
+  }
+
+  .confirm-items {
+    width: 100%;
+    max-width: 320px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 6px 16px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .confirm-items .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+
+  .confirm-items .row:last-child { border-bottom: none; }
+
+  .confirm-items .row .name { color: var(--text); }
+  .confirm-items .row .sum {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+  }
+
+  .state-total {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 22px;
+  }
+
+  /* --- payment simulation --- */
+
+  .payment-icon-wrap {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  .payment-progress {
+    width: 200px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+    margin-top: 24px;
+  }
+
+  .payment-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    animation: fill-bar 1.6s ease forwards;
+  }
+
+  @keyframes fill-bar {
+    to { width: 100%; }
+  }
+
+  /* --- cart review --- */
+
+  .cart-review-list {
+    flex: 1;
+  }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    margin: 6px 12px;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .cart-row-info { flex: 1; min-width: 0; }
+
+  .cart-row-name {
+    font-size: 14.5px;
+    font-weight: 500;
+    margin: 0 0 2px;
+  }
+
+  .cart-row-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 0;
+  }
+
+  .cart-row-sum {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    margin-right: 2px;
+  }
+
+  .cart-row-remove {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--error);
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .cart-review-footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 14px 20px 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cart-review-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .cart-review-total span:first-child {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* --- profile --- */
+
+  .profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px 4px;
+  }
+
+  .profile-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .profile-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 18px;
+    margin: 0 0 3px;
+  }
+
+  .profile-loyalty {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .profile-stars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 16px 20px 20px;
+    font-size: 20px;
+  }
+
+  .profile-stars .star { color: var(--line); }
+  .profile-stars .star.filled { color: var(--accent); }
+
+  .profile-stars-caption {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .profile-section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 20px 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile-orders {
+    padding: 0 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .profile-order-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+
+  .profile-order-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .profile-order-items {
+    font-size: 13.5px;
+    margin: 0 0 6px;
+  }
+
+  .profile-order-total {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-align: right;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="screen-menu">
+  <header>
+    <div class="header-top">
+      <p class="eyebrow">Brew &amp; Co · сегодня обжарка от 14:00</p>
+      <button class="profile-btn" id="openProfileBtn" type="button" aria-label="Профиль">👤</button>
+    </div>
+    <h1>Соберите заказ</h1>
+    <p class="subtitle">Заберите за 10 минут, оплата картой в приложении</p>
+  </header>
+
+  <div id="menu"></div>
+
+  <button class="cart-bar" id="cartBar" type="button">
+    <span><span class="count" id="cartCount">0</span>в корзине</span>
+    <span class="total" id="cartTotal">0 ₽</span>
+    <span class="cart-submit fallback-only" id="cartSubmitBtn">Корзина →</span>
+  </button>
+</div>
+
+<div class="state-screen screen-full" id="screen-cart">
+  <div class="screen-nav">
+    <button class="nav-back" id="cartBackBtn" type="button">‹ Назад</button>
+    <p class="screen-nav-title">Ваш заказ</p>
+  </div>
+  <div class="cart-review-list" id="cartReviewList"></div>
+  <div class="cart-review-footer">
+    <div class="cart-review-total">
+      <span>Итого</span>
+      <span id="cartReviewTotal">0 ₽</span>
+    </div>
+    <button class="state-btn block fallback-only" id="cartPayBtn" type="button">Оформить заказ</button>
+  </div>
+</div>
+
+<div class="state-screen" id="screen-payment">
+  <div class="payment-icon-wrap">💳</div>
+  <p class="state-title">Обрабатываем платёж…</p>
+  <p class="state-sub">Списываем <strong id="paymentAmount">0 ₽</strong> с карты •••• 4242</p>
+  <div class="payment-progress"><div class="payment-progress-fill"></div></div>
+</div>
+
+<div class="state-screen" id="screen-confirm">
+  <div class="check-circle">
+    <svg viewBox="0 0 24 24"><path d="M4 12.5 L10 18 L20 6" /></svg>
+  </div>
+  <p class="state-title">Оплата прошла успешно</p>
+  <p class="state-sub" style="margin-bottom: 14px;">Заказ №<span id="confirmOrderId"></span> подтверждён</p>
+  <div class="confirm-items" id="confirmItems"></div>
+  <p class="state-total" id="confirmTotal"></p>
+  <p class="state-sub">Списано с карты •••• 4242 · заберите за ~10 минут</p>
+  <button class="state-btn" id="confirmDoneBtn" type="button">Готово</button>
+</div>
+
+<div class="state-screen" id="screen-error">
+  <div class="error-icon">!</div>
+  <p class="state-title">Не получилось оформить заказ</p>
+  <p class="state-sub" id="errorMessage">Проверьте соединение и попробуйте ещё раз.</p>
+  <button class="state-btn" id="retryBtn" type="button">Повторить</button>
+  <button class="state-btn secondary" id="backToCartBtn" type="button">Назад к заказу</button>
+</div>
+
+<div class="state-screen screen-full" id="screen-profile">
+  <div class="screen-nav">
+    <button class="nav-back" id="profileBackBtn" type="button">‹ Назад</button>
+    <p class="screen-nav-title">Профиль</p>
+  </div>
+
+  <div class="profile-hero">
+    <div class="profile-avatar" id="profileAvatar">Г</div>
+    <div>
+      <p class="profile-name" id="profileName">Гость</p>
+      <p class="profile-loyalty" id="profileLoyalty">Загружаем бонусы…</p>
+    </div>
+  </div>
+
+  <div class="profile-stars" id="profileStars"></div>
+
+  <p class="profile-section-title">История заказов</p>
+  <div class="profile-orders" id="profileOrders">
+    <p class="state-sub">Загружаем историю…</p>
+  </div>
+</div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  // telegram-web-app.js defines window.Telegram.WebApp even outside Telegram
+  // (platform: "unknown"), so `tg` alone doesn't tell us whether native
+  // MainButton/BackButton will actually render — check platform instead.
+  const isTelegramEnv = !!tg && tg.platform !== 'unknown';
+  tg?.ready();
+  tg?.expand();
+  if (!isTelegramEnv) document.body.classList.add('no-telegram');
+
+  // Backend отдаёт этот файл сам (см. StaticFiles в backend/app/main.py),
+  // поэтому API всегда на том же origin — путь относительный. Не нужно ни
+  // отдельного порта для вебаппа, ни CORS между вебаппом и backend'ом.
+  const API_BASE = '';
+  const REQUEST_TIMEOUT_MS = 10000;
+  const PAYMENT_MIN_DELAY_MS = 1500;
+  const MAX_LOYALTY_STARS = 5;
+
+  const MENU = [
+    { category: 'Кофе', items: [
+      { id: 'esp', name: 'Эспрессо', desc: 'Двойная порция, 40 мл', price: 180, icon: '☕️' },
+      { id: 'cap', name: 'Капучино', desc: 'Молочная пенка, 250 мл', price: 260, icon: '🥛' },
+      { id: 'flat', name: 'Флэт уайт', desc: 'Плотная текстура, 200 мл', price: 280, icon: '☕️' },
+      { id: 'ram', name: 'Раф', desc: 'Ванильный сироп, сливки', price: 320, icon: '🍮' },
+    ]},
+    { category: 'Не кофе', items: [
+      { id: 'matcha', name: 'Матча латте', desc: 'Церемониальная матча', price: 300, icon: '🍵' },
+      { id: 'coco', name: 'Какао', desc: 'Тёмный шоколад 70%', price: 250, icon: '🍫' },
+    ]},
+    { category: 'К кофе', items: [
+      { id: 'crois', name: 'Круассан', desc: 'Классический, масляный', price: 190, icon: '🥐' },
+      { id: 'cheese', name: 'Чизкейк', desc: 'Кусочек, Нью-Йорк', price: 260, icon: '🍰' },
+    ]},
+  ];
+
+  const cart = {};
+  let isSubmitting = false;
+  let currentScreen = 'menu';
+
+  const SCREEN_ORDER = ['menu', 'cart', 'payment', 'confirm', 'error', 'profile'];
+  const SCREEN_BACK_TARGET = { cart: 'menu', profile: 'menu', error: 'cart' };
+
+  function findItem(id) {
+    for (const section of MENU) {
+      const found = section.items.find(i => i.id === id);
+      if (found) return found;
+    }
+  }
+
+  function cartTotals() {
+    const ids = Object.keys(cart);
+    const count = ids.reduce((sum, id) => sum + cart[id], 0);
+    const total = ids.reduce((sum, id) => sum + cart[id] * findItem(id).price, 0);
+    return { count, total };
+  }
+
+  function render() {
+    const menuEl = document.getElementById('menu');
+    menuEl.innerHTML = '';
+    MENU.forEach(section => {
+      const cat = document.createElement('div');
+      cat.className = 'category';
+      cat.innerHTML = `<p class="category-title">${section.category}</p>`;
+      menuEl.appendChild(cat);
+
+      section.items.forEach(item => {
+        const qty = cart[item.id] || 0;
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.innerHTML = `
+          <div class="item-icon">${item.icon}</div>
+          <div class="item-info">
+            <p class="item-name">${item.name}</p>
+            <p class="item-desc">${item.desc}</p>
+          </div>
+          <span class="item-price">${item.price} ₽</span>
+          <div class="stepper">
+            <button class="minus ${qty === 0 ? 'zero' : ''}" data-id="${item.id}" data-op="-1">–</button>
+            <span class="qty ${qty === 0 ? 'zero' : ''}" data-qty="${item.id}">${qty}</span>
+            <button class="add" data-id="${item.id}" data-op="1">+</button>
+          </div>
+        `;
+        menuEl.appendChild(row);
+      });
+    });
+
+    menuEl.querySelectorAll('.stepper button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        const op = parseInt(btn.dataset.op, 10);
+        cart[id] = Math.max(0, (cart[id] || 0) + op);
+        if (cart[id] === 0) delete cart[id];
+        render();
+      });
+    });
+
+    updateCartBar();
+    updateMainButton();
+  }
+
+  function updateCartBar() {
+    const { count, total } = cartTotals();
+    document.getElementById('cartCount').textContent = count;
+    document.getElementById('cartTotal').textContent = total + ' ₽';
+    document.getElementById('cartBar').classList.toggle('visible', count > 0);
+  }
+
+  // --- навигация между экранами -------------------------------------------
+
+  function showScreen(name) {
+    currentScreen = name;
+    SCREEN_ORDER.forEach(key => {
+      document.getElementById(`screen-${key}`).classList.toggle('visible', key === name);
+    });
+
+    const backTarget = SCREEN_BACK_TARGET[name];
+    if (backTarget) tg?.BackButton?.show(); else tg?.BackButton?.hide();
+
+    updateMainButton();
+  }
+
+  function updateMainButton() {
+    if (!tg || isSubmitting) return;
+    const { count, total } = cartTotals();
+
+    if (currentScreen === 'menu' && count > 0) {
+      tg.MainButton.setText(`Корзина · ${count} · ${total} ₽`);
+      tg.MainButton.show();
+      tg.MainButton.enable();
+    } else if (currentScreen === 'cart' && count > 0) {
+      tg.MainButton.setText(`Оплатить · ${total} ₽`);
+      tg.MainButton.show();
+      tg.MainButton.enable();
+    } else {
+      tg.MainButton.hide();
+    }
+  }
+
+  function handleMainButtonClick() {
+    if (currentScreen === 'menu') {
+      renderCartScreen();
+      showScreen('cart');
+    } else if (currentScreen === 'cart') {
+      submitOrder();
+    }
+  }
+
+  function handleBackButtonClick() {
+    const target = SCREEN_BACK_TARGET[currentScreen];
+    if (target === 'cart') renderCartScreen();
+    if (target) showScreen(target);
+  }
+
+  // --- экран корзины --------------------------------------------------------
+
+  function renderCartScreen() {
+    const ids = Object.keys(cart);
+    if (ids.length === 0) {
+      showScreen('menu');
+      return;
+    }
+
+    const listEl = document.getElementById('cartReviewList');
+    listEl.innerHTML = ids.map(id => {
+      const item = findItem(id);
+      const qty = cart[id];
+      return `
+        <div class="cart-row">
+          <div class="item-icon">${item.icon}</div>
+          <div class="cart-row-info">
+            <p class="cart-row-name">${item.name}</p>
+            <p class="cart-row-meta">${qty} × ${item.price} ₽</p>
+          </div>
+          <span class="cart-row-sum">${qty * item.price} ₽</span>
+          <button class="cart-row-remove" data-id="${id}" type="button" aria-label="Убрать позицию">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.cart-row-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        delete cart[btn.dataset.id];
+        render();
+        renderCartScreen();
+      });
+    });
+
+    const { total } = cartTotals();
+    document.getElementById('cartReviewTotal').textContent = `${total} ₽`;
+  }
+
+  // --- оформление заказа: симуляция оплаты + реальный запрос ---------------
+
+  class OrderError extends Error {
+    constructor(message, kind) {
+      super(message);
+      this.kind = kind; // 'timeout' | 'network' | 'server' | 'client'
+    }
+  }
+
+  function classifyFailure(err) {
+    if (err instanceof OrderError) return err;
+    if (err.name === 'AbortError') {
+      return new OrderError('Сервер не отвечает. Попробуйте ещё раз.', 'timeout');
+    }
+    return new OrderError('Нет соединения с сервером. Проверьте интернет.', 'network');
+  }
+
+  async function submitOrder() {
+    if (isSubmitting) return;
+    const items = Object.keys(cart).map(id => ({ id, qty: cart[id] }));
+    if (items.length === 0) return;
+
+    const { total } = cartTotals();
+    document.getElementById('paymentAmount').textContent = total + ' ₽';
+
+    isSubmitting = true;
+    tg?.MainButton?.showProgress(true);
+    showScreen('payment');
+
+    // Экран «обрабатываем платёж» держим минимум ~1.5с — иначе на быстром
+    // локальном backend'е анимация просто мигнёт и не будет похожа на оплату.
+    const minDelay = new Promise(resolve => setTimeout(resolve, PAYMENT_MIN_DELAY_MS));
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const fetchPromise = fetch(`${API_BASE}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ init_data: tg?.initData || '', items }),
+        signal: controller.signal,
+      });
+
+      const [res] = await Promise.all([fetchPromise, minDelay]);
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        let detail = 'Не удалось оформить заказ.';
+        try {
+          const errBody = await res.json();
+          if (errBody?.detail) detail = errBody.detail;
+        } catch { /* ответ без тела — оставляем дефолтное сообщение */ }
+        throw new OrderError(detail, res.status >= 500 ? 'server' : 'client');
+      }
+
+      const order = await res.json();
+      Object.keys(cart).forEach(id => delete cart[id]);
+      showConfirm(order);
+    } catch (err) {
+      clearTimeout(timeoutId);
+      await minDelay; // ошибка могла прилететь раньше срока — не дёргаем экран
+      showError(classifyFailure(err));
+    } finally {
+      isSubmitting = false;
+      tg?.MainButton?.hideProgress();
+      updateMainButton();
+    }
+  }
+
+  function showConfirm(order) {
+    document.getElementById('confirmOrderId').textContent = order.id;
+    const itemsEl = document.getElementById('confirmItems');
+    itemsEl.innerHTML = order.items.map(i => `
+      <div class="row">
+        <span class="name">${i.name} × ${i.qty}</span>
+        <span class="sum">${i.price * i.qty} ₽</span>
+      </div>
+    `).join('');
+    document.getElementById('confirmTotal').textContent = `Итого: ${order.total} ₽`;
+    render();
+    showScreen('confirm');
+  }
+
+  function showError(err) {
+    document.getElementById('errorMessage').textContent = err.message;
+    showScreen('error');
+  }
+
+  // --- профиль ---------------------------------------------------------------
+
+  function initials(name) {
+    return name ? name.trim().charAt(0).toUpperCase() : 'Г';
+  }
+
+  function openProfile() {
+    const tgUser = tg?.initDataUnsafe?.user;
+    const name = tgUser?.first_name || 'Гость';
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('profileAvatar').textContent = initials(name);
+    showScreen('profile');
+    fetchProfileOrders();
+  }
+
+  async function fetchProfileOrders() {
+    const ordersEl = document.getElementById('profileOrders');
+    const loyaltyEl = document.getElementById('profileLoyalty');
+    const starsEl = document.getElementById('profileStars');
+    ordersEl.innerHTML = '<p class="state-sub">Загружаем историю…</p>';
+    loyaltyEl.textContent = 'Загружаем бонусы…';
+    starsEl.innerHTML = '';
+
+    try {
+      const params = new URLSearchParams({ init_data: tg?.initData || '' });
+      const res = await fetch(`${API_BASE}/api/orders?${params}`);
+      if (!res.ok) throw new Error('bad response');
+      const orders = await res.json();
+      renderProfileOrders(orders);
+      renderLoyalty(orders.length);
+    } catch {
+      ordersEl.innerHTML = '<p class="state-sub">Не удалось загрузить историю заказов.</p>';
+      loyaltyEl.textContent = 'Бонусы временно недоступны';
+    }
+  }
+
+  function renderProfileOrders(orders) {
+    const ordersEl = document.getElementById('profileOrders');
+    if (orders.length === 0) {
+      ordersEl.innerHTML = '<p class="state-sub">Пока нет заказов — самое время исправить это ☕️</p>';
+      return;
+    }
+
+    const fmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    ordersEl.innerHTML = orders.map(order => `
+      <div class="profile-order-card">
+        <div class="profile-order-top">
+          <span>Заказ №${order.id}</span>
+          <span>${fmt.format(new Date(order.created_at))}</span>
+        </div>
+        <p class="profile-order-items">${order.items.map(i => `${i.name} × ${i.qty}`).join(', ')}</p>
+        <p class="profile-order-total">${order.total} ₽</p>
+      </div>
+    `).join('');
+  }
+
+  // Демо-бонус: звезда за каждый заказ пользователя. Тянется из реальной
+  // истории заказов, а не хардкодится — просто чтобы показать связку
+  // с пользовательскими данными, без отдельной таблицы лояльности на backend.
+  function renderLoyalty(orderCount) {
+    const starsEl = document.getElementById('profileStars');
+    const loyaltyEl = document.getElementById('profileLoyalty');
+    const filled = Math.min(orderCount, MAX_LOYALTY_STARS);
+
+    starsEl.innerHTML = Array.from({ length: MAX_LOYALTY_STARS }, (_, i) =>
+      `<span class="star ${i < filled ? 'filled' : ''}">★</span>`
+    ).join('') + `<span class="profile-stars-caption">${filled} из ${MAX_LOYALTY_STARS}</span>`;
+
+    loyaltyEl.textContent = filled >= MAX_LOYALTY_STARS
+      ? `Накоплено ${filled} звёзд лояльности — бесплатный напиток уже доступен!`
+      : `Накоплено ${filled} звёзд лояльности · ещё ${MAX_LOYALTY_STARS - filled} до бесплатного напитка`;
+  }
+
+  // --- обработчики -----------------------------------------------------------
+
+  document.getElementById('openProfileBtn').addEventListener('click', openProfile);
+  document.getElementById('cartBar').addEventListener('click', () => {
+    renderCartScreen();
+    showScreen('cart');
+  });
+  document.getElementById('cartBackBtn').addEventListener('click', () => showScreen('menu'));
+  document.getElementById('cartPayBtn').addEventListener('click', submitOrder);
+  document.getElementById('profileBackBtn').addEventListener('click', () => showScreen('menu'));
+  document.getElementById('retryBtn').addEventListener('click', submitOrder);
+  document.getElementById('backToCartBtn').addEventListener('click', () => {
+    renderCartScreen();
+    showScreen('cart');
+  });
+  document.getElementById('confirmDoneBtn').addEventListener('click', () => {
+    showScreen('menu');
+    tg?.close();
+  });
+
+  tg?.MainButton?.onClick(handleMainButtonClick);
+  tg?.BackButton?.onClick(handleBackButtonClick);
+
+  render();
+</script>
+
+</body>
+</html>
